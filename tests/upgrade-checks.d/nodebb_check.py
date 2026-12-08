@@ -36,12 +36,28 @@ def png(width=64, height=64):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
+def coraza_on():
+    """overlays.coraza of the instance description of this node"""
+    try:
+        import yaml
+        with open("/etc/keel/instance.yaml", encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+        return (data.get("overlays") or {}).get("coraza") == "enabled"
+    except (OSError, ImportError, ValueError):
+        return True
+
+
 def main():
     secret = open("/etc/keel/secrets/app_password").read().strip()
     st, body = call("GET", "/")
     r("pass" if st == 200 else "fail", "forum-page", st)
     st, _ = call("GET", "/?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E")
-    r("pass" if st == 403 else "fail", "coraza-probe", st)
+    if coraza_on():
+        r("pass" if st == 403 else "fail", "coraza-probe", st)
+    else:
+        # the simple mode of NodeBB has no Coraza (tests/commission.yaml):
+        # the probe only shows that the forum answers
+        r("pass" if st == 200 else "fail", "coraza-probe", f"{st}, Coraza is off on this node")
     st, body = call("GET", "/api/config")
     token = json.loads(body)["csrf_token"]
     st, body = call("POST", "/login", urllib.parse.urlencode({"username": "admin", "password": secret}).encode(),
@@ -80,7 +96,10 @@ def main():
     if url:
         path = urllib.parse.urlparse(url).path
         st, got = call("GET", path)
-        r("pass" if st == 200 and got == data else "fail", "upload-served", f"{st}, same bytes: {got == data}")
+        # NodeBB writes the image again (it strips the EXIF data by default),
+        # so the bytes differ from the upload: the served file must be a PNG
+        ok = st == 200 and got[:8] == data[:8] and len(got) > 0
+        r("pass" if ok else "fail", "upload-served", f"{st}, a PNG of {len(got)} bytes")
     if tid:
         st, _ = call("DELETE", f"/api/v3/topics/{tid}", None, hdr)
         r("pass" if st == 200 else "fail", "topic-delete", st)
