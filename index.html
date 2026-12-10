@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Keel NodeBB NodeBB 4.16.7, Keel Linux</title><meta name="description" content="Keel NodeBB NodeBB 4.16.7: how to install it, the guide of each installation mode, and its commissioning result."><meta name="color-scheme" content="light dark"><link rel="icon" type="image/svg+xml" href="https://keellinux.org/assets/keel-mark.svg"><link rel="stylesheet" href="https://keellinux.org/style.css"><style>
+.app main{padding-bottom:48px}.app .wrap>h2{margin-top:48px;border-top:1px solid var(--line);padding-top:24px}
+.app .release{color:var(--muted);margin:0 0 24px}.app .sha code{font-size:.8em;overflow-wrap:anywhere}
+.app .tag{font-size:.75em;border:1px solid var(--line);border-radius:10px;padding:0 6px;color:var(--muted)}
+.app table{border-collapse:collapse;width:100%}.app th,.app td{border:1px solid var(--line);padding:8px;
+vertical-align:top;text-align:left}.app thead th{background:var(--surface-2)}
+.mode-guide{overflow-x:auto;margin:12px 0 24px}.mode-guide td{background:var(--surface);min-width:260px}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px}
+.step{float:right;color:var(--muted);font-weight:600}.screen img{width:100%;height:auto;
+border:1px solid var(--line);display:block}.screen .label{margin:0 0 6px;font-weight:600}
+.typed{margin:6px 0 0;color:var(--muted)}.screen pre{white-space:pre-wrap;font:12px/1.35 var(--mono);
+max-height:320px;overflow:auto;background:var(--code-bg);padding:8px;margin:6px 0 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gallery figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+padding:8px}.gallery img{width:100%;height:auto;display:block}.gallery figcaption{font-weight:600;margin-top:6px}
+.gallery figcaption span{font-weight:400;color:var(--muted);font-size:.9em}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap"><a class="brand" href="https://keellinux.org/" aria-label="Keel Linux, home"><img src="https://keellinux.org/assets/keel-mark.svg" alt="" width="32" height="32"><span>Keel Linux</span></a><nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="https://keellinux.org/appliances.html" aria-current="page">Appliances</a></li><li><a href="https://keellinux.org/architecture.html">Architecture</a></li><li><a href="https://keellinux.org/security.html">Security</a></li><li><a href="https://keellinux.org/cloud.html">Cloud &amp; replication</a></li><li><a href="https://keellinux.org/roadmap.html">Roadmap</a></li><li><a href="https://keellinux.org/guidelines.html">Guidelines</a></li></ul></nav></div></header><main id="main" class="app"><div class="wrap"><p class="crumbs"><a href="https://keellinux.org/appliances.html">Appliances</a> / Keel NodeBB</p><span class="eyebrow">Keel NodeBB</span><h1>NodeBB 4.16.7</h1><p class="release">Keel release <strong>19.0-12</strong> &#183; image <code>debian-13-keel-nodebb_19.0-12_amd64.tar.zst</code></p><p class="lead">NodeBB is a forum platform built on Node.js. This layer serves it behind Nginx on the LNPP stack of Keel (handbook note 0082):</p><h2 id="install">Install</h2><h3>LXC template, for Proxmox VE</h3><p><code>debian-13-keel-nodebb_19.0-12_amd64.tar.zst</code></p><p class="sha">sha256 <code>86c58298be352d81a431674bd633394922b758ee2d3fdef7ab34c2486c40801c</code></p><h4>With the Keel index</h4><p>keel-pve gets the signed index of the Keel templates and checks the template against it. The Templates dialog of the Proxmox web interface does not show Keel templates. Install keel-pve from the Keel archive, suite <code>trixie-testing</code>, as its <a href="https://git.pop.coop/Keel-Linux/keel-pve">README</a> says. Then run these commands on the Proxmox node:</p><pre class="code">keel-pve update
+keel-pve download local keel-nodebb</pre><h4>With the file</h4><ol><li>Download the template, its <code>.sha512</code> and its <code>.sha512.asc</code>.</li><li>Check the signature. Then check the digest.</li><li>Copy the template to <code>/var/lib/vz/template/cache/</code> on the Proxmox node.</li></ol><pre class="code">curl -fLO https://mirror.keellinux.org/images/debian-13-keel-nodebb_19.0-12_amd64.tar.zst -O https://mirror.keellinux.org/images/debian-13-keel-nodebb_19.0-12_amd64.tar.zst.sha512 -O https://mirror.keellinux.org/images/debian-13-keel-nodebb_19.0-12_amd64.tar.zst.sha512.asc
+curl -fLO https://archive.keellinux.org/keel-images-keyring.asc
+sqv --keyring keel-images-keyring.asc debian-13-keel-nodebb_19.0-12_amd64.tar.zst.sha512.asc debian-13-keel-nodebb_19.0-12_amd64.tar.zst.sha512
+sha512sum -c debian-13-keel-nodebb_19.0-12_amd64.tar.zst.sha512
+cp debian-13-keel-nodebb_19.0-12_amd64.tar.zst /var/lib/vz/template/cache/</pre><p>If <code>sqv</code> prints <code>E71DB9C3CA6AC18075395CC3ED3A709C4F3E2F3C</code>, the signature is good. It also prints "Missing key" for the main key of the project. This is expected.</p><h4>Make the container</h4><pre class="code">pct create 200 local:vztmpl/debian-13-keel-nodebb_19.0-12_amd64.tar.zst --hostname nodebb \
+  --unprivileged 1 --features nesting=1 \
+  --net0 name=eth0,bridge=vmbr0,ip6=auto</pre><p>Start the container and log in on its console as root. The first boot asks its questions there.</p><h3>ISO, for a virtual or a real machine</h3><p><code>debian-13-keel-nodebb_19.0-12_amd64.iso</code></p><p class="sha">sha256 <code>8c0f3b94081efef9eb40947888ba377751f4e95efea5de405d807e602dd10666</code></p><pre class="code">curl -fLO https://mirror.keellinux.org/images/debian-13-keel-nodebb_19.0-12_amd64.iso -O https://mirror.keellinux.org/images/debian-13-keel-nodebb_19.0-12_amd64.iso.sha512 -O https://mirror.keellinux.org/images/debian-13-keel-nodebb_19.0-12_amd64.iso.sha512.asc
+curl -fLO https://archive.keellinux.org/keel-images-keyring.asc
+sqv --keyring keel-images-keyring.asc debian-13-keel-nodebb_19.0-12_amd64.iso.sha512.asc debian-13-keel-nodebb_19.0-12_amd64.iso.sha512
+sha512sum -c debian-13-keel-nodebb_19.0-12_amd64.iso.sha512</pre><p>Boot the machine from the ISO and install. The first boot of the installed system asks the same questions as the template.</p><h2>The first boot</h2><p>The questions of the first boot, of all the modes and roles. A node asks only those of its mode and role (the guides below show each one):</p><ul><li>Root Password <span class="tag">password</span></li><li>PostgreSQL Password <span class="tag">password</span></li><li>NodeBB password <span class="tag">password</span></li><li>System Notifications</li></ul><p>No password is copied between nodes: only the invite lines (decision 0076).</p><h3>Admin access</h3><p>Webmin and the other administration services answer only on the Keel access network, a WireGuard network of the administrators (decision 0098). To add your computer to this network, log in on the console of the machine, open confconsole and select Instance, then Admin access. Then open Webmin at the access address of the machine. Webmin does not answer on the public addresses of the machine, and you do not need an SSH tunnel.</p><h3>Services</h3><p>nginx, postgresql, nodebb, webmin, cron, postfix, ssh</p><h3>Addresses the commissioning checked</h3><ul><li><code>https://127.0.0.1/</code></li><li><code>http://127.0.0.1/</code></li><li><code>http://127.0.0.1/keel-health</code></li><li><code>https://127.0.0.1:12321/</code></li></ul><h2>Screenshots</h2><div class="gallery"><figure><a href="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb.png"><img loading="lazy" src="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb.png" alt="web-nodebb"></a><figcaption>nodebb<br><span>user admin, the app secret</span></figcaption></figure><figure><a href="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb-after.png"><img loading="lazy" src="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb-after.png" alt="web-nodebb-after"></a><figcaption>nodebb after<br><span>after the login: /</span></figcaption></figure></div><h2>Installation modes</h2><p>Each column is one machine. Each row is one screen, in the order the machine showed it, with what the operator typed or chose. A secret is named, never shown.</p><h3 id="simple">Simple: one node</h3><h4>the LXC template, answered on the console (br1)</h4><ol class="steps"><li><span class="step">1</span><div class="screen"><p class="label">root password</p><details><summary>the screen, as text</summary><pre>Connected to tty 1
+Type &lt;Ctrl+a q&gt; to exit the console, &lt;Ctrl+a Ctrl+a&gt; to enter Ctrl+a itself
+press Enter within 5 s to answer first-boot questions
+Keel Linux Configuration Console KC9670 appliance services                                                    &lt; Quit &gt;         Forum:     https://[2804:710:d0:59::11:1ac]Admin:     the access network: confconsole, Instance, AdminaccessSSH/SFTP:  root@2804:710:d0:59::11:1ac (port 22)Forum:     https://10.189.0.80SSH/SFTP:  root@10.189.0.80 (port 22) Keel Linux Configuration Console KC9670 appliance services                                  &lt; Quit &gt;       Forum:     https://[2804:710:d0:59::11:1ac]Admin:     the access network: confconsole, Instance, AdminaccessSSH/SFTP:  root@2804:710:d0:59::11:1ac (port 22)Forum:     https://10.189.0.80SSH/SFTP:  root@10.189.0.80 (port 22)
+Debian GNU/Linux 13 kc9670 tty1
+kc9670 login: root
+Password:
+Keel Linux nodebb 19.0-trixie-amd64
+IPv6 SSH:  root@2804:710:d0:59::11:1ac
+IPv4 SSH:  root@10.189.0.80
+Welcome to kc9670, Keel Linux 19.0 (Debian 13/Trixie)
+System information for Thu Dec 10 03:58:14 2026 (UTC+0000)
+System load:  4.59              Memory usage:  12.8%
+Processes:    41                Swap usage:    0.0%
+Usage of /:   28.8% of 7.78GB   IP address for eth0: 10.189.0.80
+This system is not initialized yet: run keel-init to set it up.
+For Advanced commandline config run:    confconsole
+For more info see: https://github.com/Keel-Linux/confconsole
+Linux kc9670 7.0.14-30-pve #1 SMP PREEMPT_DYNAMIC PMX 7.0.14-30 (2026-11-16T21:55Z) x86_64
+=== Keel Linux - First boot configuration
+Root Password
+Please enter new password for the root account.
+Choose how to set this password:
+Generate  A strong random password (recommended)
+Manual    Type my own password
+&lt;  OK  &gt;Generate  A strong random password (recommended)Manual    Type my own password
+Keel Linux - First boot configuration
+Root Password
+Please enter new password for the root account.
+Password Requirements
+- must be at least 8 characters long
+- must contain characters from at least 3 of the
+following categories: uppercase, lowercase, numbers,
+symbols
+&lt;  OK  &gt;x</pre></details><p class="typed">typed: <code>(the root secret)</code></p></div></li><li><span class="step">2</span><div class="screen"><p class="label">root password</p><details><summary>the screen, as text</summary><pre>********
+Keel Linux - First boot configuration
+Root Password
+Confirm password
+Password Requirements
+- must be at least 8 characters long
+- must contain characters from at least 3 of the
+following categories: uppercase, lowercase, numbers,
+symbols
+&lt;  OK  &gt;x</pre></details><p class="typed">typed: <code>(the root secret)</code></p></div></li><li><span class="step">3</span><div class="screen"><p class="label">db password</p><details><summary>the screen, as text</summary><pre>********
+Keel Linux - First boot configuration
+kc9670
+Domain name
+xxx The name this machine is reached by, with its domain,    xx for example blog.example.org. It becomes the hostname,   xx the name /etc/hosts answers for this machine, and the    xx domain a TLS certificate is requested for in             xx confconsole.xxxx Leave the field empty to keep the name the machine has.  xxxx Fully qualified domain name:x
+&lt;Apply&gt;x
+Keel Linux - First boot configuration
+Domain name
+&lt;Continue&gt;        &lt;  Back  &gt;x
+kc9670 has no domain, so it is kept as the hostnameonly. No certificate can be requested without a domain.Continue with the hostname alone, or go back and add thedomain?
+Keel Linux - First boot configuration
+PostgreSQL Password
+Please enter new password for the &#x27;postgres&#x27; account.
+Choose how to set this password:
+Generate  A strong random password (recommended)
+Manual    Type my own password
+&lt;  OK  &gt;Generate  A strong random password (recommended)Manual    Type my own password
+Keel Linux - First boot configuration
+PostgreSQL Password
+Please enter new password for the &#x27;postgres&#x27; account.
+Password Requirements
+- must be at least 8 characters long
+- must contain characters from at least 3 of the
+following categories: uppercase, lowercase, numbers,
+symbols
+&lt;  OK  &gt;x</pre></details><p class="typed">typed: <code>(the db secret)</code></p></div></li><li><span class="step">4</span><div class="screen"><p class="label">db password</p><details><summary>the screen, as text</summary><pre>********
+Keel Linux - First boot configuration
+PostgreSQL Password
+Confirm password
+Password Requirements
+- must be at least 8 characters long
+- must contain characters from at least 3 of the
+following categories: uppercase, lowercase, numbers,
+symbols
+&lt;  OK  &gt;x</pre></details><p class="typed">typed: <code>(the db secret)</code></p></div></li><li><span class="step">5</span><div class="screen"><p class="label">nodebb password</p><details><summary>the screen, as text</summary><pre>********&gt;PostgreSQL role &#x27;postgres&#x27; has a password, set on the console (35pgsqlpass); no DB_PASS to log in with, so the catalogue is what was checked
+=== Keel Linux - First boot configuration
+NodeBB password
+Enter the password for the NodeBB &#x27;admin&#x27; user.
+Choose how to set this password:
+Generate  A strong random password (recommended)
+Manual    Type my own password
+&lt;  OK  &gt;Generate  A strong random password (recommended)Manual    Type my own password
+Keel Linux - First boot configuration
+NodeBB password
+Enter the password for the NodeBB &#x27;admin&#x27; user.
+Password Requirements
+- must be at least 8 characters long
+- must contain characters from at least 3 of the
+following categories: uppercase, lowercase, numbers,
+symbols
+&lt;  OK  &gt;x</pre></details><p class="typed">typed: <code>(the app secret)</code></p></div></li><li><span class="step">6</span><div class="screen"><p class="label">nodebb password</p><details><summary>the screen, as text</summary><pre>********
+Keel Linux - First boot configuration
+NodeBB password
+Confirm password
+Password Requirements
+- must be at least 8 characters long
+- must contain characters from at least 3 of the
+following categories: uppercase, lowercase, numbers,
+symbols
+&lt;  OK  &gt;x</pre></details><p class="typed">typed: <code>(the app secret)</code></p></div></li><li><span class="step">7</span><div class="screen"><p class="label">alert email</p><details><summary>the screen, as text</summary><pre>[2026/8/12] Give chat privileges to fediverse group... skipped
+[2026/8/26] Make tags case-insensitive by default... skipped
+[2026/8/30] Add uid:&lt;uid&gt;:blocker_uids zset... skipped
+[2018/11/26] Changing dbsearch mongodb search schema to use _id... skipped
+[2025/1/27] Changing integer search indices to string... skipped
+[2025/2/18] Add timestamp field to searchtopic searchpost collections... skipped
+[2025/7/8] Changing integer cid index to text for psql... skipped
+[2022/1/31] Reset Markdown Theme (if selected theme is not available)... skipped
+[2022/2/17] Update Markdown Theme to point to unminified file... skipped
+[2021/11/2] Delete mentions:sent:&lt;pid&gt; sorted sets... skipped
+[2025/6/29] Migrate_web_push_subscriptions_to_endpoint_keys... skipped
+Schema update complete!
+==============================================================================================================
+NodeBB Setup Completed. Run &quot;./nodebb start&quot; to manually start your NodeBB server.
+NodeBB is configured (writable node: database and setup)
+=== Keel Linux - First boot configuration
+Installation mode
+How this appliance is installed (decision 0028). You choose it once.
+Simple: one node. Everything is on this machine, with no mesh.
+Cloud simple: two nodes, a primary and a replica on a WireGuard mesh. The data follows the primary. When the
+primary stops, you promote the replica by hand.
+Cloud advanced: two data nodes and a witness, three sites, etcd of three. When the primary stops, the replica
+takes over by itself.
+Choose the same mode on every node of the set.
+Simple          one node, no mesh
+Cloud simple    two nodes, failover by hand
+Cloud advanced  two nodes and a witness, failover by itself
+&lt;Select&gt;
+Keel Linux - First boot configuration
+Installation mode
+&lt;  ok  &gt;x
+/etc/keel/instance.yaml: installation.mode: simple$ keel spec apply --system-only --non-interactive --skip-network --defer-certificate --spec/etc/keel/instance.yamlapply --system-only: /etc/inithooks.conf not read or writteninstance.hostname: unchanged (kc9670)derived.monit: write /etc/keel/monit/keel-manifest.conf: 6 unit(s) and 5 probe(s) of nodebb (mode 0600): doneoverlays.syncthing: unchanged (disabled: syncthing.service)overlays.anubis: run /usr/lib/keel/overlays/anubis/state.d/50keel-web: the overlay is disabled(/usr/lib/keel/overlays/anubis/state.d/50keel-web disabled): doneoverlays.anubis: record disabled and the hooks&#x27; digest in /var/lib/keel/overlays/anubis (mode 0644): doneoverlays.coraza: run /usr/lib/keel/overlays/coraza/state: the overlay is disabled(/usr/lib/keel/overlays/coraza/state disabled): doneoverlays.coraza: record disabled and the hooks&#x27; digest in /var/lib/keel/overlays/coraza (mode 0644): doneoverlays.vip: unchanged (disabled: keel-vip.service)overlays.crowdsec: unchanged (disabled: crowdsec.service, crowdsec-firewall-bouncer.service)overlays.etcd: unchanged (disabled: etcd.service)overlays.nginx: unchanged (enabled: nginx.service)derived.firewall: closes udp 0.0.0.0:12321 of webmin.service (miniserv.pl): the manifests declare its process,not this portderived.firewall: closes tcp 0.0.0.0:12321 of webmin.service (miniserv.pl): the manifests declare its process,not this portderived.firewall: closes tcp [::]:12321 of webmin.service (miniserv.pl): the manifests declare its process, notthis portderived.firewall: SSH: tcp 22 on IPv6 only; IPv4 is closed (decision 0098, answer 6, B)derived.firewall: 12321/tcp not opened: they are access ports, and the spec declares no network.access (keelaccess invite makes it, decision 0098)derived.firewall: 5432/tcp of postgresql not opened: they are mesh ports, and the spec declares nonetwork.overlay.wireguardderived.firewall: keep /var/lib/keel/firewall/last-good.nft: the last good copy keel firewall repair restoresfirst (mode 0600, by a rename): done76%&gt;keelfirstboot role: recorded database.server.role: standalone (postgresql)
+keelfirstboot cloud: Keel Cloud is not available yet: no key is asked, and this node runs standalone. It is offered once /etc/keel/cloud-endpoint names the service.
+=== Keel Linux - First boot configuration
+System Notifications and Critical Security Alerts
+Enable local system notifications (root@localhost) to be
+forwarded to your regular inbox. Notifications include
+security updates and system messages.
+Email:
+&lt;Enable&gt;        &lt; Skip &gt;x</pre></details><p class="typed">typed: <code>admin@example.org</code></p></div></li><li><span class="step">8</span><div class="screen"><p class="label">web: nodebb</p><a href="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb.png"><img loading="lazy" src="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb.png" alt="web: nodebb"></a><p class="typed">typed: <code>user admin, the app secret</code></p></div></li><li><span class="step">9</span><div class="screen"><p class="label">web: nodebb-after</p><a href="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb-after.png"><img loading="lazy" src="img/br1-lxc-interactive/lxc-interactive/web-01-nodebb-after.png" alt="web: nodebb-after"></a><p class="typed">typed: <code>after the login: /</code></p></div></li></ol><h4>the ISO in a virtual machine (br1)</h4><ol class="steps"><li><span class="step">1</span><div class="screen"><p class="label">installer-boot</p><a href="img/br1-vm-iso/vm-iso/01-installer-boot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/01-installer-boot.png" alt="installer-boot"></a></div></li><li><span class="step">2</span><div class="screen"><p class="label">installer-boot</p><a href="img/br1-vm-iso/vm-iso/02-installer-boot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/02-installer-boot.png" alt="installer-boot"></a></div></li><li><span class="step">3</span><div class="screen"><p class="label">installer-boot</p><a href="img/br1-vm-iso/vm-iso/03-installer-boot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/03-installer-boot.png" alt="installer-boot"></a></div></li><li><span class="step">4</span><div class="screen"><p class="label">installer-boot</p><a href="img/br1-vm-iso/vm-iso/04-installer-boot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/04-installer-boot.png" alt="installer-boot"></a></div></li><li><span class="step">5</span><div class="screen"><p class="label">partitioning</p><a href="img/br1-vm-iso/vm-iso/05-partitioning.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/05-partitioning.png" alt="partitioning"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">6</span><div class="screen"><p class="label">separate boot</p><a href="img/br1-vm-iso/vm-iso/06-separate_boot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/06-separate_boot.png" alt="separate boot"></a><p class="typed">typed: <code>n</code></p></div></li><li><span class="step">7</span><div class="screen"><p class="label">scheme</p><a href="img/br1-vm-iso/vm-iso/07-scheme.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/07-scheme.png" alt="scheme"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">8</span><div class="screen"><p class="label">erase</p><a href="img/br1-vm-iso/vm-iso/08-erase.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/08-erase.png" alt="erase"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">9</span><div class="screen"><p class="label">begin</p><a href="img/br1-vm-iso/vm-iso/09-begin.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/09-begin.png" alt="begin"></a><p class="typed">typed: <code>y</code></p></div></li><li><span class="step">10</span><div class="screen"><p class="label">installer-wait</p><a href="img/br1-vm-iso/vm-iso/10-installer-wait.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/10-installer-wait.png" alt="installer-wait"></a></div></li><li><span class="step">11</span><div class="screen"><p class="label">reboot</p><a href="img/br1-vm-iso/vm-iso/11-reboot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/11-reboot.png" alt="reboot"></a><p class="typed">typed: <code>y</code></p></div></li><li><span class="step">12</span><div class="screen"><p class="label">medium</p><a href="img/br1-vm-iso/vm-iso/12-medium.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/12-medium.png" alt="medium"></a><p class="typed">typed: <code>&lt;ret&gt;&lt;ret&gt;</code></p></div></li><li><span class="step">13</span><div class="screen"><p class="label">firstboot-boot</p><a href="img/br1-vm-iso/vm-iso/13-firstboot-boot.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/13-firstboot-boot.png" alt="firstboot-boot"></a></div></li><li><span class="step">14</span><div class="screen"><p class="label">root password-menu</p><a href="img/br1-vm-iso/vm-iso/14-root_password-menu.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/14-root_password-menu.png" alt="root password-menu"></a><p class="typed">typed: <code>m&lt;ret&gt;</code></p></div></li><li><span class="step">15</span><div class="screen"><p class="label">root password</p><a href="img/br1-vm-iso/vm-iso/15-root_password.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/15-root_password.png" alt="root password"></a><p class="typed">typed: <code>(the root secret)&lt;ret&gt;</code></p></div></li><li><span class="step">16</span><div class="screen"><p class="label">root password</p><a href="img/br1-vm-iso/vm-iso/16-root_password.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/16-root_password.png" alt="root password"></a><p class="typed">typed: <code>(the root secret)&lt;ret&gt;</code></p></div></li><li><span class="step">17</span><div class="screen"><p class="label">firstboot-screen</p><a href="img/br1-vm-iso/vm-iso/17-firstboot-screen.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/17-firstboot-screen.png" alt="firstboot-screen"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">18</span><div class="screen"><p class="label">firstboot-screen</p><a href="img/br1-vm-iso/vm-iso/18-firstboot-screen.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/18-firstboot-screen.png" alt="firstboot-screen"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">19</span><div class="screen"><p class="label">db password-menu</p><a href="img/br1-vm-iso/vm-iso/19-db_password-menu.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/19-db_password-menu.png" alt="db password-menu"></a><p class="typed">typed: <code>m&lt;ret&gt;</code></p></div></li><li><span class="step">20</span><div class="screen"><p class="label">db password</p><a href="img/br1-vm-iso/vm-iso/20-db_password.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/20-db_password.png" alt="db password"></a><p class="typed">typed: <code>(the db secret)&lt;ret&gt;</code></p></div></li><li><span class="step">21</span><div class="screen"><p class="label">db password</p><a href="img/br1-vm-iso/vm-iso/21-db_password.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/21-db_password.png" alt="db password"></a><p class="typed">typed: <code>(the db secret)&lt;ret&gt;</code></p></div></li><li><span class="step">22</span><div class="screen"><p class="label">nodebb password-menu</p><a href="img/br1-vm-iso/vm-iso/22-nodebb_password-menu.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/22-nodebb_password-menu.png" alt="nodebb password-menu"></a><p class="typed">typed: <code>m&lt;ret&gt;</code></p></div></li><li><span class="step">23</span><div class="screen"><p class="label">nodebb password</p><a href="img/br1-vm-iso/vm-iso/23-nodebb_password.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/23-nodebb_password.png" alt="nodebb password"></a><p class="typed">typed: <code>(the app secret)&lt;ret&gt;</code></p></div></li><li><span class="step">24</span><div class="screen"><p class="label">nodebb password</p><a href="img/br1-vm-iso/vm-iso/24-nodebb_password.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/24-nodebb_password.png" alt="nodebb password"></a><p class="typed">typed: <code>(the app secret)&lt;ret&gt;</code></p></div></li><li><span class="step">25</span><div class="screen"><p class="label">firstboot-screen</p><a href="img/br1-vm-iso/vm-iso/25-firstboot-screen.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/25-firstboot-screen.png" alt="firstboot-screen"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">26</span><div class="screen"><p class="label">firstboot-screen</p><a href="img/br1-vm-iso/vm-iso/26-firstboot-screen.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/26-firstboot-screen.png" alt="firstboot-screen"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">27</span><div class="screen"><p class="label">alert email</p><a href="img/br1-vm-iso/vm-iso/27-alert_email.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/27-alert_email.png" alt="alert email"></a><p class="typed">typed: <code>admin@example.org&lt;ret&gt;</code></p></div></li><li><span class="step">28</span><div class="screen"><p class="label">firstboot-screen</p><a href="img/br1-vm-iso/vm-iso/28-firstboot-screen.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/28-firstboot-screen.png" alt="firstboot-screen"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">29</span><div class="screen"><p class="label">firstboot-screen</p><a href="img/br1-vm-iso/vm-iso/29-firstboot-screen.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/29-firstboot-screen.png" alt="firstboot-screen"></a><p class="typed">typed: <code>&lt;ret&gt;</code></p></div></li><li><span class="step">30</span><div class="screen"><p class="label">firstboot-end</p><a href="img/br1-vm-iso/vm-iso/30-firstboot-end.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/30-firstboot-end.png" alt="firstboot-end"></a></div></li><li><span class="step">31</span><div class="screen"><p class="label">web: nodebb</p><a href="img/br1-vm-iso/vm-iso/web-01-nodebb.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/web-01-nodebb.png" alt="web: nodebb"></a><p class="typed">typed: <code>user admin, the app secret</code></p></div></li><li><span class="step">32</span><div class="screen"><p class="label">web: nodebb-after</p><a href="img/br1-vm-iso/vm-iso/web-01-nodebb-after.png"><img loading="lazy" src="img/br1-vm-iso/vm-iso/web-01-nodebb-after.png" alt="web: nodebb-after"></a><p class="typed">typed: <code>after the login: /</code></p></div></li></ol><h2 id="commissioning">Commissioning</h2><p>6 passes on the sites BR1, BR2, 2026-12-10: 206 checks, all passed.</p><p>Every pass below passed every check (decision 0075). A page never shows an image that did not pass.</p><table><thead><tr><th>Pass</th><th>Nodes</th><th>Date</th><th>Checks passed</th></tr></thead><tbody><tr><td>the LXC template, answered on the console</td><td>br1</td><td>2026-12-10T03:57:01Z</td><td>34 of 34</td></tr><tr><td>the LXC template, described before the boot</td><td>br1</td><td>2026-12-10T04:02:55Z</td><td>31 of 31</td></tr><tr><td>the ISO in a virtual machine</td><td>br1</td><td>2026-12-10T06:09:50Z</td><td>38 of 38</td></tr><tr><td>the LXC template, answered on the console</td><td>br2</td><td>2026-12-10T06:26:03Z</td><td>34 of 34</td></tr><tr><td>the LXC template, described before the boot</td><td>br2</td><td>2026-12-10T06:43:24Z</td><td>31 of 31</td></tr><tr><td>the ISO in a virtual machine</td><td>br2</td><td>2026-12-10T08:31:24Z</td><td>38 of 38</td></tr></tbody></table><h3>Notes</h3><p>What the commissioning recorded and did not check. A note is not a check, and the counts above do not include it.</p><ul><li>the ISO in a virtual machine (br1), vm.cpu: the VM has the CPU type x86-64-v2-AES, from vm.cpu of the contract</li><li>the ISO in a virtual machine (br2), vm.cpu: the VM has the CPU type x86-64-v2-AES, from vm.cpu of the contract</li></ul></div></main><footer class="site-footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="https://keellinux.org/"><img src="https://keellinux.org/assets/keel-mark.svg" alt="" width="32" height="32"><span>Keel Linux</span></a><p>This page is made from keel-nodebb at 7f8cbcb867b9 and from its commissioning records.</p></div><nav aria-label="Site"><h2>Site</h2><ul><li><a href="https://keellinux.org/appliances.html">Appliances</a></li><li><a href="https://keellinux.org/architecture.html">Architecture</a></li><li><a href="https://keellinux.org/security.html">Security</a></li><li><a href="https://keellinux.org/cloud.html">Cloud &amp; replication</a></li><li><a href="https://keellinux.org/roadmap.html">Roadmap</a></li><li><a href="https://keellinux.org/guidelines.html">Guidelines</a></li></ul></nav><nav aria-label="Source"><h2>Source</h2><ul><li><a href="https://git.pop.coop/Keel-Linux">git.pop.coop, the source</a></li></ul></nav></div><p class="legal">Keel Linux is compatible with TurnKey Linux appliances. TurnKey Linux is a trademark of its owners. Keel Linux is an independent project.</p></div></footer></body></html>
